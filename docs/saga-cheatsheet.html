@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Saga Pattern & Distributed Systems Cheat Sheet</title>
+<style>
+  :root{
+    --orch: #4C3F91;
+    --orch-bg: #EFEBFB;
+    --orch-bg-2: #E3DCF7;
+    --chor: #C4501E;
+    --chor-bg: #FDEEE4;
+    --chor-bg-2: #FBDFC9;
+    --ink: #1D1B29;
+    --sub: #55506A;
+    --line: #D8D3E8;
+    --sync: #2E6B4F;
+    --sync-bg: #E6F2EC;
+    --async: #B4750F;
+    --async-bg: #FBF0DD;
+    --paper: #FBFAF8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    width:794px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Segoe UI', Arial, Helvetica, sans-serif;
+    padding:22px 26px 18px;
+  }
+  h1{
+    font-size:22px;
+    margin:0 0 2px;
+    letter-spacing:.2px;
+  }
+  .subtitle{
+    font-size:10.5px;
+    color:var(--sub);
+    margin-bottom:8px;
+  }
+  .intro{
+    background:#EFEDE6;
+    border:1px solid #D8D4C6;
+    border-radius:6px;
+    padding:7px 10px;
+    font-size:10.5px;
+    line-height:1.45;
+    margin-bottom:10px;
+  }
+  .intro b{color:var(--ink);}
+  .cols{
+    display:flex;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .col{
+    flex:1;
+    border-radius:8px;
+    padding:10px 12px 11px;
+    border:1px solid transparent;
+  }
+  .col.orch{ background:var(--orch-bg); border-color:var(--orch-bg-2);}
+  .col.chor{ background:var(--chor-bg); border-color:var(--chor-bg-2);}
+  .col h2{
+    font-size:14px;
+    margin:0 0 6px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .col.orch h2{color:var(--orch);}
+  .col.chor h2{color:var(--chor);}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+  .dot.orch{background:var(--orch);}
+  .dot.chor{background:var(--chor);}
+  .field{margin-bottom:6px;}
+  .field .label{
+    font-size:8.5px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    font-weight:700;
+    opacity:.75;
+    margin-bottom:1px;
+  }
+  .col.orch .label{color:var(--orch);}
+  .col.chor .label{color:var(--chor);}
+  .field p{margin:0; font-size:10px; line-height:1.4;}
+  ul.plain{margin:2px 0 0; padding-left:14px; font-size:10px; line-height:1.4;}
+  ul.plain li{margin-bottom:1px;}
+  .tradeoffs{margin-top:2px;}
+  .tradeoff-item{
+    font-size:9.7px;
+    line-height:1.35;
+    margin-bottom:4px;
+    background:rgba(255,255,255,.55);
+    border-radius:4px;
+    padding:4px 6px;
+  }
+  .tradeoff-item .prob{font-weight:700;}
+  .tradeoff-item .arrow{opacity:.6; margin:0 3px;}
+  code.tool{
+    display:inline-block;
+    font-family:'Consolas','Menlo',monospace;
+    font-size:9px;
+    background:rgba(255,255,255,.7);
+    border-radius:3px;
+    padding:1px 5px;
+    margin:1px 3px 1px 0;
+  }
+  .col.orch code.tool{color:var(--orch); border:1px solid var(--orch-bg-2);}
+  .col.chor code.tool{color:var(--chor); border:1px solid var(--chor-bg-2);}
+
+  h3.section-title{
+    font-size:12px;
+    margin:0 0 6px;
+    color:var(--ink);
+    border-bottom:2px solid var(--line);
+    padding-bottom:2px;
+  }
+
+  /* Diagram 1: synchronous chain */
+  .diagram-block{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:9px 12px 10px;
+    margin-bottom:9px;
+    background:#fff;
+  }
+  .sync-flow{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    margin-top:4px;
+    position:relative;
+  }
+  .step-box{
+    flex:1;
+    background:var(--sync-bg);
+    border:1.5px solid var(--sync);
+    border-radius:6px;
+    padding:6px 7px;
+    text-align:center;
+  }
+  .step-box .name{font-size:10.5px; font-weight:700; color:var(--sync);}
+  .step-box .desc{font-size:8.3px; color:var(--sub); margin-top:1px; line-height:1.25;}
+  .arrow-h{
+    font-size:14px;
+    color:var(--sub);
+    flex:0 0 auto;
+  }
+  .comp-arrow{
+    position:relative;
+    height:20px;
+    margin-top:2px;
+  }
+  .comp-label{
+    position:absolute;
+    right:4px;
+    top:38%;
+    transform:translateY(-100%);
+    font-size:8.5px;
+    color:#B23A3A;
+    font-weight:700;
+    background:#FCE9E9;
+    border:1px solid #EFC3C3;
+    border-radius:4px;
+    padding:1px 6px;
+  }
+  .sync-note{
+    font-size:8.7px;
+    color:var(--sub);
+    margin-top:5px;
+    font-style:italic;
+  }
+
+  /* Diagram 2: async fan-out */
+  .async-flow{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-top:6px;
+  }
+  .evt-box{
+    background:var(--async-bg);
+    border:1.5px solid var(--async);
+    border-radius:6px;
+    padding:6px 10px;
+    text-align:center;
+    font-size:9.5px;
+    font-weight:700;
+    color:var(--async);
+  }
+  .fanout{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .consumer-box{
+    background:var(--chor-bg);
+    border:1.5px solid var(--chor);
+    border-radius:6px;
+    padding:5px 9px;
+    font-size:9.5px;
+    font-weight:700;
+    color:var(--chor);
+    text-align:center;
+  }
+  .dashed-back{
+    font-size:8.3px;
+    color:#B23A3A;
+    text-align:center;
+    margin-top:4px;
+  }
+
+  /* matrix */
+  .matrix-flex{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+  }
+  table.matrix{
+    border-collapse:collapse;
+    font-size:9.3px;
+    flex:0 0 auto;
+  }
+  table.matrix th, table.matrix td{
+    border:1px solid var(--line);
+    padding:6px 8px;
+    text-align:left;
+    vertical-align:top;
+  }
+  table.matrix th{
+    background:#EFEDE6;
+    font-size:8.7px;
+    text-transform:uppercase;
+    letter-spacing:.3px;
+  }
+  table.matrix td{width:150px;}
+  table.matrix td b{display:block; font-size:9.5px; margin-bottom:1px;}
+  .matrix-note{
+    font-size:9.7px;
+    line-height:1.5;
+    color:var(--sub);
+    flex:1;
+  }
+
+  /* bottom two blocks side by side */
+  .bottom-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:9px;
+  }
+  .bottom-row .diagram-block{flex:1; margin-bottom:0;}
+  .async-resp-list{margin:5px 0 0; padding-left:14px; font-size:9.7px; line-height:1.45;}
+  .async-resp-list li b{color:var(--ink);}
+  .callout{
+    margin-top:6px;
+    font-size:8.9px;
+    background:#FBF0DD;
+    border:1px solid #F0DDB0;
+    border-radius:4px;
+    padding:5px 7px;
+    color:#7A5A10;
+    line-height:1.4;
+  }
+
+  footer{
+    text-align:center;
+    font-size:9.5px;
+    color:var(--sub);
+    border-top:1px solid var(--line);
+    padding-top:6px;
+    margin-top:2px;
+  }
+  footer b{color:var(--ink);}
+</style>
+</head>
+<body>
+
+  <h1>Saga Pattern &amp; Distributed Systems Cheat Sheet</h1>
+  <div class="subtitle">Revisão rápida — entrevistas técnicas de engenharia de software sênior</div>
+
+  <div class="intro">
+    <b>Saga:</b> sequência de transações locais, cada uma commitada no seu próprio serviço/banco. Se um passo falha,
+    não existe rollback distribuído — o que existe é uma <b>ação de compensação</b> que desfaz semanticamente o efeito
+    do passo anterior (ex: <code>void</code>, <code>refund</code>, <code>cancel</code>). O objetivo é consistência
+    eventual, não atomicidade ACID entre serviços.
+  </div>
+
+  <div class="cols">
+    <div class="col orch">
+      <h2><span class="dot orch"></span>Orchestration</h2>
+      <div class="field">
+        <div class="label">Como funciona</div>
+        <p>Um <b>orchestrator central</b> conhece o fluxo inteiro e envia comandos explícitos para cada serviço, na ordem definida por um workflow.</p>
+      </div>
+      <div class="field">
+        <div class="label">Como sabe que o passo anterior terminou</div>
+        <p>O orchestrator aguarda a <b>resposta síncrona (ou callback)</b> do comando antes de disparar o próximo — ele é quem controla o estado da saga.</p>
+      </div>
+      <div class="field">
+        <div class="label">Onde acontece a compensação</div>
+        <p>Centralizada: o orchestrator sabe qual passo falhou e dispara os comandos de compensação na ordem inversa.</p>
+      </div>
+      <div class="field">
+        <div class="label">Vantagens</div>
+        <ul class="plain">
+          <li>Fluxo explícito, fácil de visualizar e auditar</li>
+          <li>Lógica de coordenação centralizada (um lugar só)</li>
+          <li>Fácil adicionar step novo sem "caçar" quem escuta o quê</li>
+        </ul>
+      </div>
+      <div class="field">
+        <div class="label">Desvantagens → mitigação</div>
+        <div class="tradeoffs">
+          <div class="tradeoff-item"><span class="prob">Single point of failure</span><span class="arrow">→</span>durable execution engines (Temporal) persistem estado fora do processo e fazem <b>replay</b> em caso de crash</div>
+          <div class="tradeoff-item"><span class="prob">Orchestrator vira gargalo</span><span class="arrow">→</span>ele só dispara comandos; os workers escalam independentemente</div>
+          <div class="tradeoff-item"><span class="prob">Acoplamento a cada passo</span><span class="arrow">→</span>workflow definition separado da implementação de cada activity</div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">Ferramentas</div>
+        <code class="tool">Temporal</code><code class="tool">AWS Step Functions</code><code class="tool">Camunda</code>
+      </div>
+    </div>
+
+    <div class="col chor">
+      <h2><span class="dot chor"></span>Choreography</h2>
+      <div class="field">
+        <div class="label">Como funciona</div>
+        <p>Cada serviço <b>publica eventos</b> de domínio ao terminar seu trabalho; os demais serviços reagem de forma independente, sem coordenador central.</p>
+      </div>
+      <div class="field">
+        <div class="label">Como sabe que o passo anterior terminou</div>
+        <p>Consumindo o <b>evento</b> publicado no broker (ex: <code>order.created</code>) — não há chamada direta nem alguém "avisando" explicitamente.</p>
+      </div>
+      <div class="field">
+        <div class="label">Onde acontece a compensação</div>
+        <p>Distribuída: cada serviço escuta eventos de falha e reage com sua própria lógica de compensação local.</p>
+      </div>
+      <div class="field">
+        <div class="label">Vantagens</div>
+        <ul class="plain">
+          <li>Baixo acoplamento — serviços nem sabem uns dos outros</li>
+          <li>Sem single point of failure de coordenação</li>
+          <li>Escala bem com muitos consumidores independentes</li>
+        </ul>
+      </div>
+      <div class="field">
+        <div class="label">Desvantagens → mitigação</div>
+        <div class="tradeoffs">
+          <div class="tradeoff-item"><span class="prob">Difícil rastrear ponta a ponta</span><span class="arrow">→</span><b>correlation/trace id</b> propagado manualmente + distributed tracing (Jaeger/OpenTelemetry)</div>
+          <div class="tradeoff-item"><span class="prob">Risco de dual-write</span><span class="arrow">→</span><b>Outbox Pattern</b> (escreve estado + evento na mesma transação local)</div>
+          <div class="tradeoff-item"><span class="prob">Compensação espalhada</span><span class="arrow">→</span>contratos de evento bem definidos + serviço de projeção <b>CQRS</b></div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label">Ferramentas</div>
+        <code class="tool">Kafka</code><code class="tool">RabbitMQ</code><code class="tool">EventBridge</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram-block">
+    <h3 class="section-title">Fluxo real — fase síncrona (checkout de pagamento)</h3>
+    <div class="sync-flow">
+      <div class="step-box">
+        <div class="name">Fraude</div>
+        <div class="desc">read-only · bloqueia antes de qualquer escrita</div>
+      </div>
+      <div class="arrow-h">→</div>
+      <div class="step-box">
+        <div class="name">3DS + Pré-Auth</div>
+        <div class="desc">reserva fundos no emissor</div>
+      </div>
+      <div class="arrow-h">→</div>
+      <div class="step-box">
+        <div class="name">Capture</div>
+        <div class="desc">finaliza a cobrança</div>
+      </div>
+    </div>
+    <div class="comp-arrow">
+      <div class="comp-label">compensação: void ← se Capture falhar</div>
+    </div>
+    <div class="sync-note">Toda essa cadeia é <b>síncrona</b> (request/response bloqueante), mesmo envolvendo múltiplos serviços distribuídos — não é a distribuição que define sync vs async.</div>
+  </div>
+
+  <div class="diagram-block">
+    <h3 class="section-title">Fluxo real — fase assíncrona pós-charge (Choreography)</h3>
+    <div class="async-flow">
+      <div class="evt-box">evento:<br>charge.captured</div>
+      <div class="arrow-h">→</div>
+      <div class="fanout">
+        <div class="consumer-box">Invoice Service</div>
+        <div class="consumer-box">Inventory Service</div>
+      </div>
+    </div>
+    <div class="dashed-back">⤺ compensação (refund / void) volta pro Charge em caso de falha de qualquer consumidor — seta pontilhada, via evento de falha</div>
+  </div>
+
+  <div class="diagram-block">
+    <h3 class="section-title">Distribuído ≠ Assíncrono</h3>
+    <div class="matrix-flex">
+      <table class="matrix">
+        <tr>
+          <th></th>
+          <th>Síncrono</th>
+          <th>Assíncrono</th>
+        </tr>
+        <tr>
+          <th>Monólito</th>
+          <td><b>Chamada de função</b>ex: validar CPF dentro do mesmo processo, retorno imediato</td>
+          <td><b>Fila interna / job</b>ex: enfileirar geração de PDF num worker in-process</td>
+        </tr>
+        <tr>
+          <th>Distribuído</th>
+          <td><b>Pré-Auth → Capture</b>chamada HTTP entre serviços, caller bloqueia esperando resposta</td>
+          <td><b>charge.captured</b>evento no Kafka, consumidores processam em paralelo, sem bloquear o publisher</td>
+        </tr>
+      </table>
+      <div class="matrix-note">
+        <b>O eixo importa:</b> "distribuído" é sobre onde o código roda (processos/serviços diferentes);
+        "síncrono vs assíncrono" é sobre se o caller <b>espera a resposta</b> antes de continuar.
+        Os dois eixos são independentes — dá pra ter chamadas síncronas entre serviços distribuídos
+        (como no checkout acima) e filas assíncronas dentro de um único monólito.
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-row">
+    <div class="diagram-block">
+      <h3 class="section-title">Resposta assíncrona ao cliente</h3>
+      <p style="font-size:9.7px; line-height:1.4; margin:0;">Padrão: servidor responde <code class="tool" style="color:var(--async); border-color:#E9CE94;">202 Accepted</code> imediatamente e o processamento real continua em background.</p>
+      <ul class="async-resp-list">
+        <li><b>Polling</b> — cliente consulta um endpoint de status periodicamente</li>
+        <li><b>Webhook</b> — servidor empurra o resultado pra uma URL do cliente quando pronto</li>
+        <li><b>WebSocket / SSE</b> — conexão aberta, servidor empurra a atualização em tempo real</li>
+      </ul>
+      <div class="callout">
+        <b>Atenção:</b> webhook é comunicação <b>server-to-server</b>. O frontend do merchant não recebe o webhook
+        diretamente — ele descobre a atualização via polling ou push (WebSocket/SSE) contra o <b>próprio backend</b>
+        do merchant, que é quem de fato recebeu o webhook.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>CQRS + Saga:</b> CQRS resolve leitura de estado distribuído, Saga resolve coordenação de escrita —
+    raramente aparecem sem o outro em Choreography.
+  </footer>
+
+</body>
+</html>

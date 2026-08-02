@@ -1,0 +1,10 @@
+{
+  "name": "order-projection",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Read model CQRS do saga lab — projeta os 7 tópicos do saga numa view consultável por orderId",
+  "main": "index.js",
+  "dependencies": {
+    "pg": "^8.0.0"
+  }
+}

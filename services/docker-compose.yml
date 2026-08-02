@@ -1,0 +1,317 @@
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --overprovisioned
+      - --node-id=0
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:9092
+      - --pandaproxy-addr=PLAINTEXT://0.0.0.0:8082
+      - --advertise-pandaproxy-addr=PLAINTEXT://redpanda:8082
+      - --rpc-addr=0.0.0.0:33145
+      - --advertise-rpc-addr=redpanda:33145
+    ports:
+      - "19092:9092"
+      - "8082:8082"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9644/v1/status/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redpanda-topics-init:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    entrypoint: ["/bin/sh", "-c"]
+    # Redpanda's Pandaproxy does not auto-create topics on produce even with
+    # auto_create_topics_enabled=true, so the saga topics must exist upfront —
+    # otherwise the first publishEvent() from each service fails silently
+    # with a swallowed UNKNOWN_TOPIC_OR_PARTITION offset error.
+    # `|| true`: redpanda keeps its topics across container restarts even
+    # without a named volume declared here (the broker's own data dir
+    # persists independently), so re-running `up` after the first successful
+    # boot hits TOPIC_ALREADY_EXISTS and rpk exits 1 — which otherwise wedges
+    # every dependent service forever behind service_completed_successfully.
+    # Already-exists is exactly as good as freshly-created for this gate's
+    # purpose (topics exist before any publishEvent() call).
+    command:
+      - >
+        rpk topic create order.created payment.processed payment.failed
+        inventory.reserved inventory.reservation_failed payment.reversed
+        shipping.scheduled --brokers redpanda:9092 || true
+    depends_on:
+      redpanda:
+        condition: service_healthy
+
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:v2.7.2
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    ports:
+      - "8080:8080"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+
+  opensearch:
+    image: opensearchproject/opensearch:2.16.0
+    environment:
+      discovery.type: single-node
+      plugins.security.disabled: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: SagaLab_Study123!
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/_cluster/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2.16.0
+    environment:
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    ports:
+      - "5601:5601"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.65.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686" # UI
+      - "4318:4318"   # OTLP HTTP receiver
+
+  # Orchestration experiment: runs the same order saga as a Temporal
+  # workflow, side by side with the choreography above. `start-dev` is a
+  # single self-contained server (sqlite persistence, no Postgres/
+  # Elasticsearch needed) — same "leve o suficiente para rodar local" choice
+  # already made for Redpanda vs a real Kafka+Zookeeper cluster.
+  temporal:
+    image: temporalio/temporal:1.8.2
+    command: server start-dev --ip 0.0.0.0
+    ports:
+      - "7233:7233" # gRPC frontend — used by the Go client/worker SDK
+      - "8233:8233" # Web UI — shows each workflow execution's full history
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  order-saga-temporal-api:
+    build:
+      context: .
+      dockerfile: order-saga-temporal/Dockerfile
+    command: ["/app/bin/api"]
+    environment:
+      PORT: 8004
+      TEMPORAL_HOST: temporal:7233
+    ports:
+      - "8004:8004"
+    depends_on:
+      temporal:
+        condition: service_healthy
+
+  order-saga-temporal-worker:
+    build:
+      context: .
+      dockerfile: order-saga-temporal/Dockerfile
+    command: ["/app/bin/worker"]
+    environment:
+      TEMPORAL_HOST: temporal:7233
+      OPENSEARCH_URL: http://opensearch:9200
+      JAEGER_OTLP_URL: http://jaeger:4318/v1/traces
+      FRAUD_SERVICE_URL: http://fraud-service:8002
+      THREEDS_SERVICE_URL: http://3ds-service:8003
+    depends_on:
+      temporal:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+      fraud-service:
+        condition: service_started
+      3ds-service:
+        condition: service_started
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order-service/Dockerfile
+    environment:
+      PORT: 8001
+      REDPANDA_REST_URL: http://redpanda:8082
+      OPENSEARCH_URL: http://opensearch:9200
+    ports:
+      - "8001:8001"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      redpanda-topics-init:
+        condition: service_completed_successfully
+
+  # database per service: payment-service's own Postgres — no named volume,
+  # so `payments` starts empty on every clean `docker compose up`, same
+  # reset-on-restart choice made for inventory-db below.
+  payment-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: payment
+      POSTGRES_USER: payment
+      POSTGRES_PASSWORD: payment
+    volumes:
+      - ./payment-service/db-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    environment:
+      REDPANDA_REST_URL: http://redpanda:8082
+      OPENSEARCH_URL: http://opensearch:9200
+      FRAUD_SERVICE_URL: http://fraud-service:8002
+      THREEDS_SERVICE_URL: http://3ds-service:8003
+      DATABASE_URL: postgres://payment:payment@payment-db:5432/payment
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      redpanda-topics-init:
+        condition: service_completed_successfully
+      fraud-service:
+        condition: service_started
+      3ds-service:
+        condition: service_started
+      payment-db:
+        condition: service_healthy
+
+  fraud-service:
+    build:
+      context: .
+      dockerfile: fraud-service/Dockerfile
+    environment:
+      PORT: 8002
+      OPENSEARCH_URL: http://opensearch:9200
+    ports:
+      - "8002:8002"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  3ds-service:
+    build:
+      context: .
+      dockerfile: 3ds-service/Dockerfile
+    environment:
+      PORT: 8003
+      OPENSEARCH_URL: http://opensearch:9200
+    ports:
+      - "8003:8003"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+
+  # Sem volume nomeado de propósito: o estoque reseta a cada `docker compose
+  # down` + `up`, mantendo os experimentos de esgotamento repetíveis sem
+  # precisar de um endpoint de reset manual (ver inventory-service/db-init).
+  inventory-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: inventory
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+    volumes:
+      - ./inventory-service/db-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: inventory-service/Dockerfile
+    environment:
+      REDPANDA_REST_URL: http://redpanda:8082
+      OPENSEARCH_URL: http://opensearch:9200
+      DATABASE_URL: postgres://inventory:inventory@inventory-db:5432/inventory
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      redpanda-topics-init:
+        condition: service_completed_successfully
+      inventory-db:
+        condition: service_healthy
+
+  shipping-service:
+    build:
+      context: .
+      dockerfile: shipping-service/Dockerfile
+    environment:
+      REDPANDA_REST_URL: http://redpanda:8082
+      OPENSEARCH_URL: http://opensearch:9200
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      redpanda-topics-init:
+        condition: service_completed_successfully
+
+  # CQRS read side: projects all 7 saga topics into a queryable "current
+  # status" view per order, instead of leaving that only answerable by
+  # searching OpenSearch by traceId. No named volume — a clean read model per
+  # `docker compose up`, consistent with the write-side dbs above.
+  projection-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: projection
+      POSTGRES_USER: projection
+      POSTGRES_PASSWORD: projection
+    volumes:
+      - ./order-projection/db-init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projection"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  order-projection-api:
+    build:
+      context: .
+      dockerfile: order-projection/Dockerfile
+    command: ["node", "index.js"]
+    environment:
+      PORT: 8005
+      DATABASE_URL: postgres://projection:projection@projection-db:5432/projection
+    ports:
+      - "8005:8005"
+    depends_on:
+      projection-db:
+        condition: service_healthy
+
+  order-projection-worker:
+    build:
+      context: .
+      dockerfile: order-projection/Dockerfile
+    command: ["node", "consumer.js"]
+    environment:
+      DATABASE_URL: postgres://projection:projection@projection-db:5432/projection
+      REDPANDA_REST_URL: http://redpanda:8082
+    depends_on:
+      redpanda:
+        condition: service_healthy
+      redpanda-topics-init:
+        condition: service_completed_successfully
+      projection-db:
+        condition: service_healthy

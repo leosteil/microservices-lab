@@ -1,0 +1,10 @@
+{
+  "name": "payment-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Saga lab payment-service — agora com Postgres próprio (database per service)",
+  "main": "consumer.js",
+  "dependencies": {
+    "pg": "^8.0.0"
+  }
+}

@@ -1,0 +1,76 @@
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./src:/app/src
+      - ./tests:/app/tests
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - default
+      # OpenSearch roda no projeto compose separado services/docker-compose.yml, numa
+      # rede Docker própria — sem entrar nela, o hostname "opensearch" não resolve daqui.
+      - services_default
+
+  notification-service:
+    build: ./notification-service
+    env_file:
+      - .env
+    volumes:
+      - ./notification-service/src:/app/src
+      - ./notification-service/tests:/app/tests
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  rabbitmq:
+    # Imagem com o plugin de management embutido: dá uma UI web (porta 15672) pra
+    # inspecionar exchanges, filas e mensagens acumuladas em tempo real — útil pra
+    # observar o critério de pronto da Fase 3 acontecendo (matar o consumidor, publicar,
+    # ver a fila crescer, religar, ver ela esvaziar).
+    image: rabbitmq:3.13-management
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
+
+networks:
+  default:
+  services_default:
+    external: true

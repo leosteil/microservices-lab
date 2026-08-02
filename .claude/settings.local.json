@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose *)",
+      "Bash(curl -s -X POST http://localhost:8001/orders)",
+      "Bash(curl -s http://localhost:8082/topics)",
+      "Bash(curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' -X POST http://localhost:8082/topics/test.manual -H 'Content-Type: application/vnd.kafka.json.v2+json' -d '{\"records\":[{\"value\":{\"hello\":\"world\"}}]}')",
+      "Bash(curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' -X POST http://localhost:8082/topics/test.manual2 -H 'Content-Type: application/vnd.kafka.json.v2+json' -d '{\"records\":[{\"value\":{\"hello\":\"world\"}}]}')",
+      "Bash(curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' -X POST http://localhost:8082/topics/test.manual3 -H 'Content-Type: application/vnd.kafka.json.v2+json' -d '{\"records\":[{\"value\":{\"hello\":\"world\"}}]}')",
+      "Bash(curl -s -w '\\\\nHTTP_STATUS:%{http_code}\\\\n' -X POST http://localhost:8082/topics/order.created -H 'Content-Type: application/vnd.kafka.json.v2+json' -d '{\"records\":[{\"value\":{\"hello\":\"world\"}}]}')",
+      "Bash(python3 -)",
+      "Bash(curl -s \"http://localhost:9200/saga-logs/_search?q=traceId:0186b99c-a52a-4e0d-96b5-97f50add368c&size=20&pretty\")",
+      "Bash(python3 -c ' *)",
+      "mcp__visualize__read_me",
+      "mcp__visualize__show_widget",
+      "Bash(node -e \"console.log\\(require\\('sharp'\\)\\)\")",
+      "Bash(curl -s -X POST http://localhost:8001/orders -H 'Content-Type: application/json' -d '{}' -w '\\\\nHTTP_STATUS:%{http_code}\\\\n')",
+      "Bash(curl -s \"http://localhost:9200/_cat/indices?v\")",
+      "Bash(curl -s \"http://localhost:9200/saga-logs/_search?q=traceId:7a862e9d-cab3-4d01-a5b6-620a47b5a0fc&pretty\")",
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "Bash(docker exec *)",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s http://localhost:3000/health -w '\\\\n%{http_code}\\\\n')",
+      "Read(//proc/sys/kernel/random/**)",
+      "Bash(curl -s http://localhost:3000/health -H 'X-Request-Id: __CMDSUB_OUTPUT__')",
+      "Bash(curl -s 'http://localhost:9200/saga-logs/_search?q=traceId:__CMDSUB_OUTPUT__&pretty')",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/payments -H 'X-Request-Id: __CMDSUB_OUTPUT__' -H 'X-Api-Key: local_dev_api_key_123' -H 'Idempotency-Key: __TRACKED_VAR__' -H 'Content-Type: application/json' -d '{\"amountCents\":1500,\"currency\":\"BRL\",\"description\":\"teste http log\"}' -w '\\\\nHTTP_STATUS:%{http_code}\\\\n')",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/payments -H 'X-Request-Id: __TRACKED_VAR__' -H 'X-Api-Key: local_dev_api_key_123' -H 'Idempotency-Key: __TRACKED_VAR__' -H 'Content-Type: application/json' -d '{\"amountCents\":500,\"currency\":\"BRL\",\"description\":\"path fix\"}' -o /dev/null -s)",
+      "Bash(curl -s 'http://localhost:9200/saga-logs/_search?q=traceId:__TRACKED_VAR__&pretty')",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/payments -H 'X-Request-Id: __CMDSUB_OUTPUT__' -H 'X-Api-Key: local_dev_api_key_123' -H 'Idempotency-Key: __TRACKED_VAR__' -H 'Content-Type: application/json' -d '{\"amountCents\":500,\"currency\":\"BRL\",\"description\":\"path fix v2\"}' -o /dev/null -s)",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/payments -H 'X-Request-Id: __TRACKED_VAR__' -H 'X-Api-Key: local_dev_api_key_123' -H 'Idempotency-Key: __TRACKED_VAR__' -H 'Content-Type: application/json' -d '{\"amountCents\":700,\"currency\":\"BRL\",\"description\":\"headers array\"}' -o /dev/null -s)",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/payments -H 'X-Request-Id: __TRACKED_VAR__' -H 'X-Api-Key: local_dev_api_key_123' -H 'Idempotency-Key: __TRACKED_VAR__' -H 'Content-Type: application/json' -d '{\"amountCents\":900,\"currency\":\"BRL\",\"description\":\"headers json string\"}' -o /dev/null -s)",
+      "Bash(curl -s -X POST http://localhost:3000/api/v1/payments -H 'X-Request-Id: __CMDSUB_OUTPUT__' -H 'X-Api-Key: local_dev_api_key_123' -H 'Idempotency-Key: __TRACKED_VAR__' -H 'Content-Type: application/json' -d '{\"amountCents\":900,\"currency\":\"BRL\",\"description\":\"headers json string\"}' -o /dev/null -s)",
+      "Bash(curl -s -X DELETE \"http://localhost:9200/saga-logs\")",
+      "Bash(curl -s \"http://localhost:9200/saga-logs/_search?pretty&size=5&sort=timestamp:desc\")",
+      "Bash(npm install *)",
+      "Bash(node /tmp/claude-1000/-home-leonardo-steil-personal-workspace-geteway-nodejs/8e5fea3e-0af0-4b7a-b913-a5307f9877e7/scratchpad/render.js)",
+      "Bash(node render-cheatsheet.js)",
+      "Bash(python3 -c \"print\\(794/1194.3\\)\")"
+    ]
+  }
+}
