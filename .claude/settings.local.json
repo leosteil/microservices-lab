@@ -36,7 +36,24 @@
       "Bash(npm install *)",
       "Bash(node /tmp/claude-1000/-home-leonardo-steil-personal-workspace-geteway-nodejs/8e5fea3e-0af0-4b7a-b913-a5307f9877e7/scratchpad/render.js)",
       "Bash(node render-cheatsheet.js)",
-      "Bash(python3 -c \"print\\(794/1194.3\\)\")"
+      "Bash(python3 -c \"print\\(794/1194.3\\)\")",
+      "Bash(find /tmp -iname \"*post*\" -o -iname \"*plano*\" -o -iname \"*linkedin*\" 2>/dev/null | grep -v \"^/tmp/tmp\" | head -50)",
+      "Read(//tmp/claude-1000/**)",
+      "Bash(python3 -c \"import weasyprint; print\\('weasyprint ok'\\)\")",
+      "Bash(python3 -c \"import playwright; print\\('pw ok'\\)\")",
+      "Bash(pip show *)",
+      "Bash(python3 -m pip --version)",
+      "Bash(python3 -c \"import reportlab; print\\('reportlab ok', reportlab.Version\\)\")",
+      "Bash(apt list *)",
+      "Bash(npm ls *)",
+      "Bash(/opt/google/chrome/chrome --version)",
+      "Bash(/opt/google/chrome/chrome --headless --disable-gpu --no-sandbox --no-pdf-header-footer --print-to-pdf=carousel-post2-choreography-vs-temporal.pdf --print-to-pdf-no-header --run-all-compositor-stages-before-draw --virtual-time-budget=5000 file://__CMDSUB_OUTPUT__/carousel.html)",
+      "Bash(pdfinfo carousel-post2-choreography-vs-temporal.pdf)",
+      "Bash(pdftoppm -png -r 96 carousel-post2-choreography-vs-temporal.pdf preview/slide)",
+      "Bash(cp \"/tmp/claude-1000/-home-leonardo-steil-personal-workspace-microservices-lab/2d073549-cbd8-4aa0-ba62-9efea059190a/scratchpad/linkedin-content-plan.html\" /home/leonardo-steil/personal-workspace/microservices-lab/docs/linkedin/content-plan.html *)",
+      "Bash(/opt/google/chrome/chrome --headless --disable-gpu --no-sandbox --no-pdf-header-footer --print-to-pdf=carousel-post3-breaking-it-on-purpose.pdf --print-to-pdf-no-header --run-all-compositor-stages-before-draw --virtual-time-budget=5000 file://__CMDSUB_OUTPUT__/carousel.html)",
+      "Bash(pdfinfo carousel-post3-breaking-it-on-purpose.pdf)",
+      "Bash(pdftoppm -png -r 96 carousel-post3-breaking-it-on-purpose.pdf preview/slide)"
     ]
   }
 }

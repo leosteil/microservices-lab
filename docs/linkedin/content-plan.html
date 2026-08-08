@@ -1,0 +1,621 @@
+<title>LinkedIn Content Plan — Saga Lab</title>
+<style>
+  :root {
+    --ink: #1C2321;
+    --ink-soft: #4B5754;
+    --paper: #EEF0EE;
+    --paper-raised: #FFFFFF;
+    --rail: #CBD3CE;
+    --rail-soft: #DCE1DD;
+    --accent: #0F736E;
+    --accent-soft: #DCEEEC;
+    --tag-en: #0F736E;
+    --tag-en-soft: #DCEEEC;
+    --tag-pt: #A8631F;
+    --tag-pt-soft: #F3E4D0;
+    --shadow: 0 1px 2px rgba(28,35,33,0.06), 0 4px 14px rgba(28,35,33,0.05);
+  }
+  :root[data-theme="dark"] {
+    --ink: #E7ECEA;
+    --ink-soft: #9FADA8;
+    --paper: #10161A;
+    --paper-raised: #171F23;
+    --rail: #2A3538;
+    --rail-soft: #202A2D;
+    --accent: #4BC3BC;
+    --accent-soft: #163330;
+    --tag-en: #4BC3BC;
+    --tag-en-soft: #163330;
+    --tag-pt: #E0964C;
+    --tag-pt-soft: #33291B;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #E7ECEA;
+      --ink-soft: #9FADA8;
+      --paper: #10161A;
+      --paper-raised: #171F23;
+      --rail: #2A3538;
+      --rail-soft: #202A2D;
+      --accent: #4BC3BC;
+      --accent-soft: #163330;
+      --tag-en: #4BC3BC;
+      --tag-en-soft: #163330;
+      --tag-pt: #E0964C;
+      --tag-pt-soft: #33291B;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+  }
+
+  .heading, h1, h2, h3, .eyebrow, .btn, .pill, .meta {
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .mono {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, monospace;
+  }
+
+  .shell {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 56px 24px 96px;
+  }
+
+  header.intro {
+    margin-bottom: 40px;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+
+  .lede {
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin: 0 0 4px;
+  }
+
+  .lede strong { color: var(--ink); }
+
+  nav.rail-nav {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 28px 0 4px;
+    flex-wrap: wrap;
+  }
+
+  nav.rail-nav a {
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-decoration: none;
+    padding: 7px 12px;
+    border: 1px solid var(--rail);
+    border-radius: 3px;
+    background: var(--paper-raised);
+    white-space: nowrap;
+  }
+  nav.rail-nav a:hover, nav.rail-nav a:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  .checklist {
+    background: var(--paper-raised);
+    border: 1px solid var(--rail);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin: 36px 0 8px;
+    box-shadow: var(--shadow);
+  }
+  .checklist h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin: 0 0 12px;
+    color: var(--ink-soft);
+  }
+  .checklist ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .checklist li {
+    font-size: 14.5px;
+    color: var(--ink);
+    padding-left: 22px;
+    position: relative;
+  }
+  .checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--accent);
+    border-radius: 2px;
+  }
+  .checklist li strong { color: var(--ink); }
+
+  section.post {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rail);
+    scroll-margin-top: 24px;
+  }
+
+  .post-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+  .post-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .post-head h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  .post-hook {
+    color: var(--ink-soft);
+    font-size: 14.5px;
+    margin: 0 0 26px;
+    max-width: 62ch;
+  }
+
+  .block-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .btn {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.8; }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn[data-copied="true"] {
+    background: var(--accent);
+    color: var(--paper-raised);
+  }
+
+  .slides {
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--rail);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 30px;
+    background: var(--paper-raised);
+    box-shadow: var(--shadow);
+  }
+
+  .slide {
+    display: grid;
+    grid-template-columns: 34px 76px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--rail-soft);
+  }
+  .slide:last-child { border-bottom: none; }
+
+  .slide-num {
+    font-size: 12px;
+    color: var(--ink-soft);
+    padding-top: 2px;
+  }
+
+  .slide-kind {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 3px;
+    padding: 3px 6px;
+    text-align: center;
+    height: fit-content;
+    margin-top: 1px;
+  }
+
+  .slide-text {
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .slide-text em {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .captions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  @media (max-width: 640px) {
+    .captions { grid-template-columns: 1fr; }
+    .slide { grid-template-columns: 24px 62px 1fr; gap: 10px; padding: 11px 12px; }
+  }
+
+  .caption-card {
+    border: 1px solid var(--rail);
+    border-radius: 6px;
+    background: var(--paper-raised);
+    padding: 16px 18px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .caption-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .pill.en { color: var(--tag-en); background: var(--tag-en-soft); }
+  .pill.pt { color: var(--tag-pt); background: var(--tag-pt-soft); }
+
+  .charcount {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .caption-text {
+    font-size: 14.5px;
+    white-space: pre-line;
+    flex: 1;
+    margin: 0 0 12px;
+  }
+
+  .caption-text .hookline {
+    font-weight: 700;
+  }
+
+  footer.cadence {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rail);
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  footer.cadence h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+  }
+</style>
+
+<div class="shell">
+
+  <header class="intro">
+    <p class="eyebrow">Content plan — 4 posts</p>
+    <h1>Turning the saga lab into a job-search asset</h1>
+    <p class="lede">The angle: <strong>8 years building monoliths and APIs</strong>, now provably hands-on with distributed systems — not a beginner's portfolio piece. Each post below is a carousel (English slides) plus a caption in two language versions, so you can run the English post for international reach and the Portuguese version for your existing network.</p>
+    <nav class="rail-nav">
+      <a href="#post-1">01 · The hook</a>
+      <a href="#post-2">02 · Choreography vs. Temporal</a>
+      <a href="#post-3">03 · Breaking it on purpose</a>
+      <a href="#post-4">04 · The observability lesson</a>
+    </nav>
+  </header>
+
+  <div class="checklist">
+    <h2>Before the first post goes up</h2>
+    <ul>
+      <li><strong>Headline / About section</strong> — work in "distributed systems," "event-driven architecture," "Saga pattern," "observability" explicitly. Recruiters search by keyword, not by inference.</li>
+      <li><strong>Featured section</strong> — pin the repo link there, not just inside a post that scrolls out of the feed in 48 hours.</li>
+      <li><strong>GitHub profile</strong> — pin the repo so it's the first thing a click-through sees.</li>
+      <li><strong>Screenshots ready</strong> — Jaeger waterfall, Temporal workflow history, and the architecture diagram cropped and ready before you need them for slides.</li>
+    </ul>
+  </div>
+
+  <section class="post" id="post-1">
+    <div class="post-head">
+      <span class="post-num mono">POST 01</span>
+      <h2>The hook — why this lab exists</h2>
+    </div>
+    <p class="post-hook">Opens the series. Establishes the reframe — monolith/API depth, one specific distributed-systems question that experience alone couldn't answer — before any technical detail.</p>
+
+    <div class="block-label">Carousel slides (English)
+      <button class="btn" data-copy="slides-1">Copy all slides</button>
+    </div>
+    <div class="slides" data-slides-id="slides-1">
+      <div class="slide"><span class="slide-num mono">1</span><span class="slide-kind">Cover</span><span class="slide-text">8 years building monoliths and APIs. Then I asked myself one question about distributed systems I couldn't answer from experience alone.</span></div>
+      <div class="slide"><span class="slide-num mono">2</span><span class="slide-kind">Problem</span><span class="slide-text">The question: when 3 independent services touch the same transaction and something goes wrong — how do you find out what happened, where, and why?</span></div>
+      <div class="slide"><span class="slide-num mono">3</span><span class="slide-kind">Response</span><span class="slide-text">So I built a lab: the same business flow, implemented twice — once as an event-driven Saga, once with Temporal orchestration — with full distributed tracing wired in.</span></div>
+      <div class="slide"><span class="slide-num mono">4</span><span class="slide-kind">Diagram</span><span class="slide-text">Order → Redpanda → Payment → Inventory → Shipping. <em>[use the architecture diagram from the README]</em></span></div>
+      <div class="slide"><span class="slide-num mono">5</span><span class="slide-kind">Proof</span><span class="slide-text">Every request is traceable end-to-end across 7 services — spans in Jaeger, logs in OpenSearch, searchable by trace ID.</span></div>
+      <div class="slide"><span class="slide-num mono">6</span><span class="slide-kind">Twist</span><span class="slide-text">I even built a failure scenario on purpose: kill the inventory service mid-flight and watch the saga compensate itself.</span></div>
+      <div class="slide"><span class="slide-num mono">7</span><span class="slide-kind">CTA</span><span class="slide-text">Full writeup + code on GitHub — link in comments. Open to distributed systems / microservices roles — always happy to talk architecture.</span></div>
+    </div>
+
+    <div class="captions">
+      <div class="caption-card">
+        <div class="caption-head"><span class="pill en">EN</span><span class="charcount mono" data-count="cap-1-en">— chars</span></div>
+        <p class="caption-text" data-caption="cap-1-en"><span class="hookline">8 years building monoliths and APIs. One question about distributed systems I couldn't answer from experience alone: when 3 independent services touch the same transaction and something breaks, how do you find out what happened, where, and why?</span>
+
+So I built a lab to find out. The same business flow — order → payment → inventory → shipping — implemented two ways: an event-driven Saga, and a Temporal-orchestrated workflow. Same logic, two consistency strategies, both fully traced end-to-end with OpenTelemetry, Jaeger and OpenSearch.
+
+I even broke it on purpose: killed one service mid-flight and watched the compensation flow kick in live in the tracing UI.
+
+Repo + full breakdown in the comments. Open to distributed systems / microservices roles — happy to talk architecture.</p>
+        <button class="btn" data-copy-text="cap-1-en">Copy caption</button>
+      </div>
+      <div class="caption-card">
+        <div class="caption-head"><span class="pill pt">PT</span><span class="charcount mono" data-count="cap-1-pt">— chars</span></div>
+        <p class="caption-text" data-caption="cap-1-pt"><span class="hookline">8 anos construindo monólitos e APIs. Uma pergunta sobre sistemas distribuídos que eu não conseguia responder só com experiência: quando 3 serviços independentes tocam a mesma transação e algo quebra, como você descobre o que aconteceu, onde e por quê?</span>
+
+Fui construir a resposta. O mesmo fluxo de negócio — pedido → pagamento → estoque → envio — implementado de duas formas: um Saga orientado a eventos e um workflow orquestrado com Temporal. Mesma lógica, duas estratégias de consistência, ambas com tracing ponta a ponta via OpenTelemetry, Jaeger e OpenSearch.
+
+Até quebrei de propósito: derrubei um serviço no meio do fluxo e vi a compensação acontecer ao vivo na interface de tracing.
+
+Repositório e detalhamento completo nos comentários. Aberto a oportunidades em sistemas distribuídos / microsserviços — bora trocar ideia sobre arquitetura.</p>
+        <button class="btn" data-copy-text="cap-1-pt">Copy caption</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="post" id="post-2">
+    <div class="post-head">
+      <span class="post-num mono">POST 02</span>
+      <h2>Choreography vs. Temporal orchestration</h2>
+    </div>
+    <p class="post-hook">The technical-depth post. Shows the trade-off wasn't looked up — it was built, run, and compared, using the analysis already written in <span class="mono">docs/temporal-vs-choreography-decisoes.md</span>.</p>
+
+    <div class="block-label">Carousel slides (English)
+      <button class="btn" data-copy="slides-2">Copy all slides</button>
+    </div>
+    <div class="slides" data-slides-id="slides-2">
+      <div class="slide"><span class="slide-num mono">1</span><span class="slide-kind">Cover</span><span class="slide-text">Saga Pattern: two ways to keep a distributed transaction consistent. I built both, side by side, on the same business flow.</span></div>
+      <div class="slide"><span class="slide-num mono">2</span><span class="slide-kind">Model A</span><span class="slide-text">Choreography: services react to events. No one is "in charge" — payment-service publishes payment.processed, inventory-service just listens.</span></div>
+      <div class="slide"><span class="slide-num mono">3</span><span class="slide-kind">Model B</span><span class="slide-text">Orchestration (Temporal): one workflow explicitly calls each step — ReserveInventory, then if it fails, ReversePayment — in the same block of code.</span></div>
+      <div class="slide"><span class="slide-num mono">4</span><span class="slide-kind">Trade-off</span><span class="slide-text">Choreography: fully decoupled, no single point of failure. Cost — the end-to-end flow only exists implicitly, spread across who subscribes to what.</span></div>
+      <div class="slide"><span class="slide-num mono">5</span><span class="slide-kind">Trade-off</span><span class="slide-text">Orchestration: the flow reads top to bottom, retries come built in. Cost — the workflow (and Temporal itself) becomes the one thing that knows every step.</span></div>
+      <div class="slide"><span class="slide-num mono">6</span><span class="slide-kind">Takeaway</span><span class="slide-text">Neither is "more correct." It's decoupling vs. readability — the same trade-off distributed systems keep asking you to make.</span></div>
+      <div class="slide"><span class="slide-num mono">7</span><span class="slide-kind">CTA</span><span class="slide-text">Full comparison + code for both models on GitHub — link in comments.</span></div>
+    </div>
+
+    <div class="captions">
+      <div class="caption-card">
+        <div class="caption-head"><span class="pill en">EN</span><span class="charcount mono" data-count="cap-2-en">— chars</span></div>
+        <p class="caption-text" data-caption="cap-2-en"><span class="hookline">Saga Pattern has two flavors, and picking one isn't about "best practice." It's a real trade-off. I implemented the same payment flow both ways to see it, not just read about it.</span>
+
+Choreography: no one's in charge. payment-service publishes an event, inventory-service reacts. Fully decoupled: inventory-service doesn't even know payment-service exists. The cost: the end-to-end flow only exists implicitly, spread across which service subscribes to which topic.
+
+Orchestration (Temporal): one workflow explicitly calls each step, and if the inventory reservation fails, it explicitly reverses the payment, in the same block of code. Fully readable top to bottom. The cost: the workflow, and Temporal itself, becomes the one component that knows every step. In exchange, retry policies come free, something Choreography would need hand-rolled per consumer.
+
+Neither wins. It's decoupling vs. readability, every time. Full comparison in the repo, link in comments.</p>
+        <button class="btn" data-copy-text="cap-2-en">Copy caption</button>
+      </div>
+      <div class="caption-card">
+        <div class="caption-head"><span class="pill pt">PT</span><span class="charcount mono" data-count="cap-2-pt">— chars</span></div>
+        <p class="caption-text" data-caption="cap-2-pt"><span class="hookline">O Saga Pattern tem duas variações, e escolher uma não é sobre "melhor prática". É um trade-off real. Implementei o mesmo fluxo de pagamento das duas formas pra enxergar isso na prática, não só ler a respeito.</span>
+
+Choreography: ninguém está no comando. payment-service publica um evento, inventory-service reage. Totalmente desacoplado: inventory-service nem sabe que payment-service existe. O custo: o fluxo ponta a ponta só existe implicitamente, espalhado entre quem assina qual tópico.
+
+Orchestration (Temporal): um workflow chama cada passo explicitamente e, se a reserva de estoque falhar, reverte o pagamento explicitamente, no mesmo bloco de código. Totalmente legível de cima a baixo. O custo: o workflow, e o próprio Temporal, vira o único componente que conhece todos os passos. Em troca, políticas de retry vêm de graça, algo que em Choreography precisaria ser escrito à mão em cada consumidor.
+
+Nenhum dos dois vence. É desacoplamento vs. legibilidade, sempre. Comparação completa no repositório, link nos comentários.</p>
+        <button class="btn" data-copy-text="cap-2-pt">Copy caption</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="post" id="post-3">
+    <div class="post-head">
+      <span class="post-num mono">POST 03</span>
+      <h2>Breaking it on purpose</h2>
+    </div>
+    <p class="post-hook">The most visual, most shareable post — pairs well with a screen recording of the Jaeger waterfall showing the compensation span appear live.</p>
+
+    <div class="block-label">Carousel slides (English)
+      <button class="btn" data-copy="slides-3">Copy all slides</button>
+    </div>
+    <div class="slides" data-slides-id="slides-3">
+      <div class="slide"><span class="slide-num mono">1</span><span class="slide-kind">Cover</span><span class="slide-text">I killed a service on purpose to see if my saga actually recovers.</span></div>
+      <div class="slide"><span class="slide-num mono">2</span><span class="slide-kind">Setup</span><span class="slide-text">The flow: order created → payment charged → inventory reserved → shipment created. Money moves before inventory confirms.</span></div>
+      <div class="slide"><span class="slide-num mono">3</span><span class="slide-kind">Experiment</span><span class="slide-text">The test: stop inventory-service mid-flight. Fire a new order. What happens to a payment that was already charged?</span></div>
+      <div class="slide"><span class="slide-num mono">4</span><span class="slide-kind">Result</span><span class="slide-text">The answer has to be a compensating action, not a crash: payment.reversed fires automatically, undoing the charge.</span></div>
+      <div class="slide"><span class="slide-num mono">5</span><span class="slide-kind">Proof</span><span class="slide-text">Watched live in Jaeger — the span waterfall shows the compensation branch, not just the happy path. <em>[screen recording here]</em></span></div>
+      <div class="slide"><span class="slide-num mono">6</span><span class="slide-kind">Takeaway</span><span class="slide-text">This is the real test of whether a saga does what it claims — not the happy-path demo, the failure path.</span></div>
+      <div class="slide"><span class="slide-num mono">7</span><span class="slide-kind">CTA</span><span class="slide-text">Full failure scenario + how to reproduce it on GitHub — link in comments.</span></div>
+    </div>
+
+    <div class="captions">
+      <div class="caption-card">
+        <div class="caption-head"><span class="pill en">EN</span><span class="charcount mono" data-count="cap-3-en">— chars</span></div>
+        <p class="caption-text" data-caption="cap-3-en"><span class="hookline">I killed a service in the middle of a payment flow, on purpose, to see if the system I built actually recovers, or just looks good on the happy path.</span>
+
+The flow: order created, payment charged, inventory reserved, shipment created. Money moves before inventory confirms. That means if the reservation fails after the charge already went through, something has to undo it.
+
+So I stopped inventory-service, fired a new order, and watched payment.reversed fire automatically. The compensating transaction kicked in with no manual intervention, visible live as a span in Jaeger.
+
+This is the part that actually matters when evaluating a saga implementation: not whether the happy path demo works, but whether the failure path does. Full scenario and how to reproduce it in the repo, link in comments.</p>
+        <button class="btn" data-copy-text="cap-3-en">Copy caption</button>
+      </div>
+      <div class="caption-card">
+        <div class="caption-head"><span class="pill pt">PT</span><span class="charcount mono" data-count="cap-3-pt">— chars</span></div>
+        <p class="caption-text" data-caption="cap-3-pt"><span class="hookline">Derrubei um serviço no meio de um fluxo de pagamento, de propósito, pra ver se o sistema que construí realmente se recupera, ou só funciona bem no caminho feliz.</span>
+
+O fluxo: pedido criado, pagamento cobrado, estoque reservado, envio criado. O dinheiro se move antes da confirmação do estoque. Isso significa que, se a reserva falhar depois que a cobrança já aconteceu, alguma coisa precisa desfazer isso.
+
+Então parei o inventory-service, disparei um novo pedido, e vi o payment.reversed disparar automaticamente. A transação de compensação entrou em ação sem nenhuma intervenção manual, visível ao vivo como um span no Jaeger.
+
+Essa é a parte que realmente importa ao avaliar uma implementação de saga: não se a demo do caminho feliz funciona, mas se o caminho de falha funciona. Cenário completo e como reproduzir no repositório, link nos comentários.</p>
+        <button class="btn" data-copy-text="cap-3-pt">Copy caption</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="post" id="post-4">
+    <div class="post-head">
+      <span class="post-num mono">POST 04</span>
+      <h2>The observability lesson</h2>
+    </div>
+    <p class="post-hook">Ties the lab back to the monolith/API background directly — the correlation-ID analogy from <span class="mono">docs/CONTEXT.md</span>. This is the post that makes the "not a beginner" case hardest.</p>
+
+    <div class="block-label">Carousel slides (English)
+      <button class="btn" data-copy="slides-4">Copy all slides</button>
+    </div>
+    <div class="slides" data-slides-id="slides-4">
+      <div class="slide"><span class="slide-num mono">1</span><span class="slide-kind">Cover</span><span class="slide-text">A distributed tracing habit I already had — I just didn't know its name yet.</span></div>
+      <div class="slide"><span class="slide-num mono">2</span><span class="slide-kind">Context</span><span class="slide-text">In monoliths, one incoming request can still fan out into multiple synchronous calls to other systems — fraud checks, payment gateways, verification providers.</span></div>
+      <div class="slide"><span class="slide-num mono">3</span><span class="slide-kind">Habit</span><span class="slide-text">Give each original request an ID, propagate it through every call it triggers, and you can reconstruct the whole story from logs later.</span></div>
+      <div class="slide"><span class="slide-num mono">4</span><span class="slide-kind">Reveal</span><span class="slide-text">That's a correlation ID. Turns out it's the same core concept as distributed tracing in microservices — trace IDs, spans, the works.</span></div>
+      <div class="slide"><span class="slide-num mono">5</span><span class="slide-kind">What changes</span><span class="slide-text">In event-driven microservices, the ID has to be serialized into every message by hand — if one service forgets, the trace goes cold silently. No exception, no alert.</span></div>
+      <div class="slide"><span class="slide-num mono">6</span><span class="slide-kind">Contrast</span><span class="slide-text">In orchestration (Temporal), this is solved differently: the orchestrator centralizes state and trace by construction, instead of relying on every service remembering.</span></div>
+      <div class="slide"><span class="slide-num mono">7</span><span class="slide-kind">CTA</span><span class="slide-text">This is the exact gap this lab was built to close hands-on. Code on GitHub — link in comments.</span></div>
+    </div>
+
+    <div class="captions">
+      <div class="caption-card">
+        <div class="caption-head"><span class="pill en">EN</span><span class="charcount mono" data-count="cap-4-en">— chars</span></div>
+        <p class="caption-text" data-caption="cap-4-en"><span class="hookline">A habit from monolith work turned out to already be 90% of a microservices concept — I just didn't have the vocabulary for it yet.</span>
+
+In a monolith, one request can still fan out into multiple synchronous calls to other systems — fraud checks, payment gateways, verification providers. Give the original request an ID, propagate it through every call it triggers, and you can reconstruct the full story from logs afterward.
+
+That's a correlation ID. It turns out to be the same core concept as distributed tracing in event-driven microservices — trace IDs, spans, all of it.
+
+What's different: in choreography, the ID has to be serialized into every event payload by hand. If one service forgets to repropagate it, the trace goes cold at that exact point — silently, with no exception and no alert. In orchestration (Temporal), this is solved structurally instead: the orchestrator centralizes state and trace by construction.
+
+Building this lab is what turned that intuition into something I've actually implemented, broken, and fixed. Link in comments.</p>
+        <button class="btn" data-copy-text="cap-4-en">Copy caption</button>
+      </div>
+      <div class="caption-card">
+        <div class="caption-head"><span class="pill pt">PT</span><span class="charcount mono" data-count="cap-4-pt">— chars</span></div>
+        <p class="caption-text" data-caption="cap-4-pt"><span class="hookline">Um hábito de trabalhar em monólito acabou sendo 90% de um conceito de microsserviços — eu só não tinha o vocabulário pra isso ainda.</span>
+
+Num monólito, uma requisição ainda pode se ramificar em múltiplas chamadas síncronas pra outros sistemas — checagem de fraude, gateways de pagamento, provedores de verificação. Dá um ID pra requisição original, propaga esse ID por toda chamada que ela dispara, e depois dá pra reconstruir a história inteira a partir dos logs.
+
+Isso é um correlation ID. E é o mesmo conceito central de distributed tracing em microsserviços orientados a eventos — trace IDs, spans, tudo.
+
+O que muda: em choreography, o ID precisa ser serializado manualmente em cada payload de evento. Se um serviço esquecer de repropagar, o rastro esfria naquele ponto exato — silenciosamente, sem exception e sem alerta. Em orchestration (Temporal), isso é resolvido de forma estrutural: o orchestrator centraliza estado e rastro por construção.
+
+Construir esse laboratório foi o que transformou essa intuição em algo que eu de fato implementei, quebrei e consertei. Link nos comentários.</p>
+        <button class="btn" data-copy-text="cap-4-pt">Copy caption</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="cadence">
+    <h2>Posting cadence</h2>
+    <p>Space these 3–4 days apart rather than posting back to back — each one is a separate touchpoint in a recruiter's feed, and LinkedIn's algorithm favors sustained engagement over a single burst. Post the English version as the primary post; if you also post the Portuguese caption, use it as a separate post with the same carousel images rather than combining both languages in one caption.</p>
+  </footer>
+
+</div>
+
+<script>
+  function getSlidesText(id) {
+    var container = document.querySelector('[data-slides-id="' + id + '"]');
+    var slides = container.querySelectorAll('.slide');
+    var lines = [];
+    slides.forEach(function (s, i) {
+      var text = s.querySelector('.slide-text').textContent.trim();
+      lines.push((i + 1) + '. ' + text);
+    });
+    return lines.join('\n');
+  }
+
+  function flashCopied(btn) {
+    var original = btn.textContent;
+    btn.textContent = 'Copied';
+    btn.setAttribute('data-copied', 'true');
+    setTimeout(function () {
+      btn.textContent = original;
+      btn.removeAttribute('data-copied');
+    }, 1400);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = getSlidesText(btn.getAttribute('data-copy'));
+      navigator.clipboard.writeText(text).then(function () { flashCopied(btn); });
+    });
+  });
+
+  document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = btn.getAttribute('data-copy-text');
+      var el = document.querySelector('[data-caption="' + id + '"]');
+      navigator.clipboard.writeText(el.textContent.trim()).then(function () { flashCopied(btn); });
+    });
+  });
+
+  document.querySelectorAll('[data-caption]').forEach(function (el) {
+    var id = el.getAttribute('data-caption');
+    var counter = document.querySelector('[data-count="' + id + '"]');
+    if (counter) {
+      counter.textContent = el.textContent.trim().length + ' chars';
+    }
+  });
+</script>
